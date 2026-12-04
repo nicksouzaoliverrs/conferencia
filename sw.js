@@ -1,4 +1,4 @@
-const cacheName = 'conferencia-v6';
+const cacheName = 'conferencia-v7';
 const home = new URL('./', self.registration.scope).href;
 const files = ['./foto.js', './app.js', './products.js', './manifest.webmanifest', './icon192.png', './icon512.png'];
 
@@ -15,7 +15,7 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    await Promise.all(['conferencia-v1', 'conferencia-v2','conferencia-v3','conferencia-v4','conferencia-v5'].map(name => caches.delete(name)));
+    await Promise.all(['conferencia-v1', 'conferencia-v2','conferencia-v3','conferencia-v4','conferencia-v5','conferencia-v6'].map(name => caches.delete(name)));
     await self.clients.claim();
   })());
 });
