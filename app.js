@@ -9,7 +9,21 @@ try {
  if(saved){catalog=saved.catalog;counts=saved.counts}
 } catch {}
 const inputs = new Map();
+let lastScan=null;
+function filterRows(){
+ let visible=0;
+ for(const [ean,,expected] of catalog){
+   const difference=(counts[ean]??0)-expected;
+   const hide=($('filter').value==='missing'&&difference>=0)||($('filter').value==='extra'&&difference<=0);
+   inputs.get(ean).closest('article').hidden=hide;
+   if(!hide)visible++;
+ }
+ $('empty').hidden=visible>0;
+}
+$('filter').onchange=filterRows;
 function summary(){
+ filterRows();
+ $('report').hidden=true;
  const values = catalog.filter(([ean]) => counts[ean] !== undefined);
  $('progress').value = values.length;
  $('total').textContent = values.length+' de '+catalog.length+' produtos conferidos · '+values.reduce((sum,[ean])=>sum+counts[ean],0)+' unidades encontradas';
@@ -31,16 +45,16 @@ function render(){
  row.querySelector('small').textContent='Tem '+expected+' · '+ean;
  const input=row.querySelector('input');input.value=counts[ean]??'';
  input.setAttribute('aria-label','Quantidade encontrada de '+name);
- input.onchange=()=>{if(input.validity.valid && (input.value==='' || Number.isSafeInteger(Number(input.value)))) save(ean,input.value);else input.value=counts[ean]??''};
+ input.onchange=()=>{if(input.validity.valid && (input.value==='' || Number.isSafeInteger(Number(input.value)))) {if(lastScan?.ean===ean){lastScan=null;$('undo').hidden=true}save(ean,input.value)}else input.value=counts[ean]??''};
  inputs.set(ean,input);$('list').append(row);
 }
 summary();
 }
 render();
-function feedback(ok,detail){
+function feedback(ok,detail,heading,extra=false){
  const title=document.createElement('strong'), info=document.createElement('span');
  const icon=document.createElement('b');icon.setAttribute('aria-hidden','true');icon.textContent=ok?'✓':'✕';
- title.textContent=ok?'ACHOU O PRODUTO!':'NÃO FAZ PARTE';info.textContent=detail;
+ title.textContent=heading||(ok?'ACHOU O PRODUTO!':'NÃO FAZ PARTE');$('result').classList.toggle('extra',extra);info.textContent=detail;
  $('result').classList.toggle('bad',!ok);$('result').replaceChildren(icon,title,info);
 }
 function add(raw){
@@ -49,7 +63,11 @@ function add(raw){
  if(!item){feedback(false,ean);return}
  const quantity=(counts[ean]??0)+1;
  inputs.get(ean).value=quantity;
- save(ean,quantity);feedback(true,item[1]+' · Achei '+quantity+' de '+item[2]+'.');
+ lastScan={ean,previous:counts[ean]??''};$('undo').hidden=false;
+ save(ean,quantity);
+ const remaining=item[2]-quantity;
+ const heading=remaining===0?'QUANTIDADE COMPLETA':remaining<0?(-remaining)+(remaining===-1?' UNIDADE A MAIS':' UNIDADES A MAIS'):'ACHOU O PRODUTO!';
+ feedback(true,item[1]+' · '+quantity+' de '+item[2]+(remaining>0?' · '+(remaining===1?'Falta ':'Faltam ')+remaining:''),heading,remaining<0);
 }
 $('form').onsubmit=e=>{e.preventDefault();if($('code').value.trim())add($('code').value);$('code').value='';$('code').focus()};
 let stream,detector,session=0;
@@ -107,11 +125,29 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catc
 
 function replaceList(next){
  localStorage.setItem(listKey,JSON.stringify({catalog:next,counts:{}}));
- stop();catalog=next;counts={};render();
+ stop();lastScan=null;$('undo').hidden=true;$('filter').value='all';catalog=next;counts={};render();
  $('result').replaceChildren();$('notice').textContent='';
 }
 $('erase').onclick=()=>{
  if(!confirm('Apagar a lista e todas as contagens deste aparelho?'))return;
  try{replaceList([]);$('message').textContent='Lista apagada. Você pode carregar uma nova.'}
  catch{$('message').textContent='Não foi possível salvar a alteração.'}
+};
+
+$('undo').onclick=()=>{
+ if(!lastScan)return;
+ const {ean,previous}=lastScan;lastScan=null;
+ inputs.get(ean).value=previous;const saved=save(ean,previous);$('undo').hidden=true;$('result').replaceChildren();
+ if(saved)$('notice').textContent='Último bip desfeito · '+catalog.find(p=>p[0]===ean)[1];
+};
+$('copy').onclick=async()=>{
+ const lines=['Conferência · Farmácias São João — Filial 1123'];
+ for(const [ean,name,expected] of catalog){
+   const found=counts[ean]??0,diff=found-expected;
+   if(diff)lines.push(name+' ('+ean+') · '+(diff<0?'Faltam ':'Sobraram ')+Math.abs(diff)+' · '+found+' de '+expected+(counts[ean]===undefined?' · sem contagem':''));
+ }
+ if(lines.length===1)lines.push(catalog.length?'Sem divergências.':'Lista vazia.');
+ const report=lines.join('\n');
+ try{await navigator.clipboard.writeText(report);$('message').textContent='Resumo copiado para enviar no WhatsApp.'}
+ catch{$('report').value=report;$('report').hidden=false;$('report').select();$('message').textContent='Selecione e copie o resumo.'}
 };

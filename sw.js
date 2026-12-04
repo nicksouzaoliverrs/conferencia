@@ -1,6 +1,6 @@
 const cacheName = 'conferencia-v7';
 const home = new URL('./', self.registration.scope).href;
-const files = ['./foto.js', './app.js', './products.js', './manifest.webmanifest', './icon192.png', './icon512.png'];
+const files = ['./logo-sao-joao.png','./foto.js', './app.js', './products.js', './manifest.webmanifest', './icon192.png', './icon512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

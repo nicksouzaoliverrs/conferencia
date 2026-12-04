@@ -1,8 +1,9 @@
 let original, angle=0, revision=0, photoURL, ocrScript;
 const known=new Map(products.map(([ean,name])=>[ean,name]));
-function row(ean='',name=''){
+function row(ean='',name='',strip){
  const field=document.createElement('fieldset');
  field.innerHTML='<label>EAN<input inputmode="numeric" maxlength="13"></label><label>Produto<input></label><label>Quantidade da foto<input inputmode="numeric" type="number" min="0" step="1"></label><button>Remover linha</button>';
+ if(strip){strip.className='row-photo';strip.setAttribute('aria-label','Linha da foto de '+name);field.querySelectorAll('label')[2].prepend(strip)}
  const inputs=field.querySelectorAll('input');inputs[0].value=ean;inputs[1].value=name;
  inputs[0].onchange=()=>{if(!inputs[1].value)inputs[1].value=known.get(inputs[0].value)||''};
  field.querySelector('button').onclick=()=>field.remove();$('draft').append(field);
@@ -41,7 +42,21 @@ async function readPhoto(){
  worker=await Tesseract.createWorker('por');if(token!==revision)return;
  await worker.setParameters({tessedit_pageseg_mode:'6'});
  const result=await worker.recognize(canvas);if(token!==revision)return;
- const items=extract(result.data.text);for(const [ean,name] of items)row(ean,name);
+ const items=extract(result.data.text);
+ const lines=result.data.lines||[];
+ for(const [ean,name] of items){
+   const line=lines.find(entry=>entry.text.includes(ean));
+   let strip;
+   if(line?.bbox){
+     const {y0,y1}=line.bbox,padding=Math.max(3,Math.round((y1-y0)*0.2));
+     const top=Math.max(0,y0-padding),height=Math.min(canvas.height,y1+padding)-top;
+     if(height>0){
+       strip=document.createElement('canvas');strip.width=canvas.width;strip.height=height;
+       strip.getContext('2d').drawImage(canvas,0,top,canvas.width,height,0,0,strip.width,height);
+     }
+   }
+   row(ean,name,strip);
+ }
  $('reading').textContent=items.size+' códigos identificados. Compare com a foto.';
  }catch{if(token===revision)$('reading').textContent='Leitura automática indisponível. Você pode preencher os produtos abaixo.'}
  finally{if(token===revision){if(!$('draft').childElementCount)row();$('apply').disabled=false;$('more').disabled=false}if(worker)await worker.terminate()}
