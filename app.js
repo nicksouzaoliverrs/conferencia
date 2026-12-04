@@ -39,8 +39,9 @@ summary();
 render();
 function feedback(ok,detail){
  const title=document.createElement('strong'), info=document.createElement('span');
- title.textContent=ok?'✓ Faz parte':'✕ Não faz parte';info.textContent=detail;
- $('result').classList.toggle('bad',!ok);$('result').replaceChildren(title,info);
+ const icon=document.createElement('b');icon.setAttribute('aria-hidden','true');icon.textContent=ok?'✓':'✕';
+ title.textContent=ok?'ACHOU O PRODUTO!':'NÃO FAZ PARTE';info.textContent=detail;
+ $('result').classList.toggle('bad',!ok);$('result').replaceChildren(icon,title,info);
 }
 function add(raw){
  const ean=String(raw).trim();
@@ -60,6 +61,18 @@ function stop(){
 }
 $('stop').onclick=stop;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+async function cameraFocus(track,manual=false){
+ const modes=track?.getCapabilities?.().focusMode||[];
+ const mode=manual&&modes.includes('single-shot')?'single-shot':modes.includes('continuous')?'continuous':null;
+ if(!mode)return;
+ try{
+   await track.applyConstraints({advanced:[{focusMode:mode}]});
+   if(manual && mode==='single-shot' && modes.includes('continuous')){
+     setTimeout(()=>{if(track.readyState==='live')track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})},1000);
+   }
+ }catch{}
+}
+$('video').onclick=()=>cameraFocus(stream?.getVideoTracks()[0],true);
 $('scan').onclick=async()=>{
  const token=++session;
  $('scan').disabled=true;$('stop').hidden=false;
@@ -67,9 +80,10 @@ $('scan').onclick=async()=>{
  if(!window.BarcodeDetector || !(await BarcodeDetector.getSupportedFormats()).includes('ean_13'))throw Error('Leitura pela câmera indisponível neste navegador. Use o Chrome no Android, digite o EAN ou conecte um leitor.');
  detector??=new BarcodeDetector({formats:['ean_13']});
  if(!stream){
- const opened=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+ const opened=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
  if(token!==session){opened.getTracks().forEach(t=>t.stop());return}
  stream=opened;$('video').srcObject=stream;$('video').hidden=false;await $('video').play();
+ await cameraFocus(opened.getVideoTracks()[0]);if(token!==session)return;
  }
  $('notice').textContent='Aponte a câmera para um código de barras.';
  let lastCode=null;
