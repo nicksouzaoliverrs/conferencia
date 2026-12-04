@@ -91,47 +91,11 @@ $('scan').onclick=async()=>{
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
-function parseList(text){
- const lines=text.trim().split(/\r?\n/).filter(line=>line.trim());
- const delimiter=lines[0]?.includes(';')?';':',';
- function fields(line){
-   const cells=[];let field='',quoted=false;
-   for(let i=0;i<line.length;i++){
-     const ch=line[i];
-     if(ch==='"'){
-       if(quoted && line[i+1]==='"'){field+='"';i++}else quoted=!quoted;
-     }else if(ch===delimiter && !quoted){cells.push(field.trim());field=''}
-     else field+=ch;
-   }
-   if(quoted)throw Error('Confira as aspas no arquivo.');
-   return [...cells,field.trim()];
- }
- const header=fields(lines.shift()||'').map(x=>x.toLowerCase());
- const positions=['ean','produto','quantidade'].map(x=>header.indexOf(x));
- if(positions.includes(-1)||!lines.length)throw Error('Use o modelo CSV e inclua pelo menos um produto.');
- const seen=new Set();
- return lines.map((line,i)=>{
-   const cells=fields(line);
-   const [ean,name,qty]=positions.map(j=>cells[j]);
-   if(!/^\d{13}$/.test(ean)||!name||!/^\d+$/.test(qty)||!Number.isSafeInteger(Number(qty))||seen.has(ean))throw Error('Confira a linha '+(i+2)+': informe EAN de 13 dígitos único, produto e quantidade inteira.');
-   seen.add(ean);return [ean,name,Number(qty)];
- });
-}
 function replaceList(next){
  localStorage.setItem(listKey,JSON.stringify({catalog:next,counts:{}}));
  stop();catalog=next;counts={};render();
  $('result').replaceChildren();$('notice').textContent='';
 }
-$('upload').onclick=()=>$('file').click();
-$('file').onchange=async()=>{
- const file=$('file').files[0];if(!file)return;
- try{
-   const next=parseList(await file.text());
-   if(catalog.length && !confirm('Substituir a lista e as contagens deste aparelho por '+next.length+' produtos?'))return;
-   replaceList(next);$('message').textContent='Lista carregada com '+next.length+' produtos.';
- }catch(error){$('message').textContent=error.message}
- finally{$('file').value=''}
-};
 $('erase').onclick=()=>{
  if(!confirm('Apagar a lista e todas as contagens deste aparelho?'))return;
  try{replaceList([]);$('message').textContent='Lista apagada. Você pode carregar uma nova.'}
