@@ -1,2 +1,348 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10483d"><link rel="manifest" href="./manifest.webmanifest"><title>Conferência</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#182a24;font:16px system-ui,sans-serif}main{max-width:650px;margin:auto;padding:20px 15px 80px}header,section{padding:20px;border-radius:18px}header{background:#10483d;color:white}h1{font-size:1.7rem;margin:0 0 16px}h2{font-size:1.2rem}p{margin:8px 0}progress{width:100%;accent-color:#bbdf84}section{background:white;margin:12px 0}button,input{font:inherit;border-radius:10px;padding:11px;border:1px solid #a9beb4}button{cursor:pointer;background:#10483d;color:white;font-weight:650}button:disabled{opacity:.5}form,.line{display:flex;gap:8px;align-items:center}form input{min-width:0;flex:1}form{margin-top:12px}video{width:100%;max-height:280px;background:black;border-radius:10px;margin:8px 0}article{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;border-bottom:1px solid #dde5e0}small{display:block;color:#52685c;margin-top:4px}article input{width:66px;text-align:center}#notice{font-weight:600;color:#185542}label{font-size:.9rem}#stop{background:white;color:#10483d}#result:not(:empty){display:grid;align-content:center;justify-items:center;gap:6px;width:min(100%,220px);aspect-ratio:1;box-sizing:border-box;padding:12px;margin:12px auto;border:4px solid #087335;border-radius:8px;background:#41ed76;color:#062a15;text-align:center;overflow-wrap:anywhere}#result.bad:not(:empty){background:#cb152d;border-color:#8c0a20;color:white}#result b{font-size:3rem;line-height:1}#result strong{font-size:clamp(1.45rem,6vw,1.9rem);font-weight:850;line-height:1.04}#result span{font-size:1rem;line-height:1.2;max-width:100%;max-height:4.8em;overflow:auto}#erase{background:white;color:#892a2a}#manage{display:flex;gap:8px;flex-wrap:wrap}#photo{width:100%;max-height:45vh;object-fit:contain}#review{padding:12px 0}#draft fieldset{margin:12px 0;padding:10px;border:1px solid #aac1b5}#draft input{display:block;width:100%;margin:3px 0 8px}#review button{margin:3px 0}footer{padding:20px 8px;text-align:center;color:#385248;font-size:.95rem}footer p{margin:4px}footer button{margin-top:8px}dialog{color:#182a24;border:0;border-radius:16px;padding:24px;width:min(90vw,440px);max-height:75vh}dialog::backdrop{background:#142b24aa}dialog h2{margin-top:0}dialog form{justify-content:flex-end}.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}.brand img{width:min(40%,165px);background:white;padding:6px;border-radius:6px}.brand h1{margin:0;font-size:clamp(1.15rem,5vw,1.75rem)}#result.extra:not(:empty){background:#ffdb52;border-color:#b47900;color:#352500}.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.tools select{font:inherit;padding:8px}article[hidden]{display:none}#report{width:100%;height:9rem}.row-photo{display:block;width:100%;height:auto;margin:6px 0 10px}</style><main><header><div class="brand"><img src="./logo-sao-joao.png" alt="Farmácias São João"><h1>Conferência</h1></div><p id="total"></p><progress id="progress" max="44"></progress></header><section><button id="scan">Ler código pela câmera</button> <button id="stop" hidden>Fechar câmera</button><video id="video" muted playsinline hidden></video><div id="result" role="status" aria-live="polite"></div><button id="undo" hidden>Desfazer último bip</button><form id="form"><input id="code" aria-label="Código de barras" placeholder="Digite ou bipe o código" inputmode="numeric" autocomplete="off"><button>Somar 1</button></form><p id="notice" role="status"></p></section><section><h2>Minha lista</h2><div id="manage"><button id="upload">Escolher foto</button><button id="take">Tirar foto</button><button id="erase">Apagar lista</button></div><input id="file" type="file" accept="image/*" hidden><input id="cameraFile" type="file" accept="image/*" capture="environment" hidden><section id="review" hidden><h2>Revisar foto</h2><img id="photo" alt="Foto da lista para conferência"><button id="rotate">Girar 90° e reler</button><p id="reading" role="status"></p><p>Confira os códigos e preencha as quantidades anotadas à caneta. Acrescente os produtos que faltarem.</p><div id="draft"></div><button id="more">Adicionar produto</button> <button id="apply">Usar esta lista</button> <button id="cancel">Cancelar</button></section><p id="message" role="status"></p><div class="tools"><label>Mostrar <select id="filter"><option value="all">Todos</option><option value="missing">Faltam</option><option value="extra">Sobraram</option></select></label><button id="copy">Copiar divergências</button></div><p id="empty" hidden>Nenhum produto neste filtro.</p><textarea id="report" readonly hidden aria-label="Resumo para copiar"></textarea><div id="list"></div></section><footer><p>Desenvolvido Por: Nick Oliver - 2026</p><p>Para: Farmácias São João - Filial 1123</p><button id="version" type="button" aria-haspopup="dialog">Versão: 1.0.0</button></footer><dialog id="history" aria-labelledby="historyTitle"><h2 id="historyTitle">O que mudou</h2><!-- release-notes --><h3>Versão 1.0.0</h3><p>Créditos no rodapé e histórico de versões. Esta versão inclui leitura contínua de códigos, contagem por produto e importação de listas por foto.</p><form method="dialog"><button>Fechar</button></form></dialog></main><script>document.getElementById('version').onclick=()=>document.getElementById('history').showModal()</script><script src="./products.js"></script><script src="./app.js"></script><script src="./foto.js"></script></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c3b31">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon192.png">
+<title>Conferência · Farmácias São João</title>
+<script>
+try{var t=localStorage.getItem('conferencia-tema-v1');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#eef3f0; --surface:#ffffff; --surface-2:#f4f8f5;
+  --ink:#14261f; --muted:#4d665a; --line:#d7e2db;
+  --brand:#0c3b31; --brand-2:#10483d; --brand-ink:#ffffff;
+  --accent:#1d7a4f; --accent-soft:#e2f2e7;
+  --ok:#137a3f; --ok-bg:#e2f2e7;
+  --warn:#8a5a00; --warn-bg:#fdf0d3;
+  --bad:#b4232e; --bad-bg:#fbe7e9;
+  --focus:#0b6bcb;
+  --shadow:0 1px 2px rgba(12,59,49,.07),0 8px 24px -18px rgba(12,59,49,.35);
+  --radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0b1512; --surface:#122019; --surface-2:#16261e;
+    --ink:#e8f2ec; --muted:#a7bfb2; --line:#243a30;
+    --brand:#0a2e26; --brand-2:#0e4234; --brand-ink:#ffffff;
+    --accent:#3fae72; --accent-soft:#173325;
+    --ok:#5cc98a; --ok-bg:#14301f;
+    --warn:#f2c14e; --warn-bg:#33270c;
+    --bad:#ff8a94; --bad-bg:#3a161b;
+    --focus:#6db9ff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -18px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b1512; --surface:#122019; --surface-2:#16261e;
+  --ink:#e8f2ec; --muted:#a7bfb2; --line:#243a30;
+  --brand:#0a2e26; --brand-2:#0e4234; --brand-ink:#ffffff;
+  --accent:#3fae72; --accent-soft:#173325;
+  --ok:#5cc98a; --ok-bg:#14301f;
+  --warn:#f2c14e; --warn-bg:#33270c;
+  --bad:#ff8a94; --bad-bg:#3a161b;
+  --focus:#6db9ff;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -18px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:16px 14px 40px}
+h1,h2{text-wrap:balance}
+p{text-wrap:pretty}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border-radius:12px;border:1px solid transparent;padding:11px 16px;background:var(--brand-2);color:#fff;font-weight:650}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
+button.danger{background:var(--surface);color:var(--bad);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Cabeçalho */
+header{background:var(--brand);color:var(--brand-ink);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:min(38%,160px);height:auto;background:#fff;padding:7px 10px;border-radius:10px}
+.brand .titles{flex:1;min-width:0}
+.brand h1{margin:0;font-size:clamp(1.35rem,5vw,1.9rem);line-height:1.1;letter-spacing:-.01em}
+.brand .sub{margin:3px 0 0;color:#cfe6da;font-size:.95rem}
+#themeToggle{flex:none;width:48px;padding:0;border-radius:50%;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);font-size:1.15rem;line-height:1}
+.progress-wrap{margin-top:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px}
+#total{margin:0 0 10px;font-weight:650}
+progress{width:100%;height:14px;appearance:none;-webkit-appearance:none;border:0;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+progress::-webkit-progress-bar{background:rgba(255,255,255,.22)}
+progress::-webkit-progress-value{background:#8fd694;border-radius:99px}
+progress::-moz-progress-bar{background:#8fd694}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;text-align:center}
+.stat b{display:block;font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.82rem;color:#cfe6da}
+
+/* Layout */
+.layout{display:grid;gap:14px;margin-top:14px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+section.card>h2{margin:0 0 4px;font-size:1.2rem}
+.card .hint{margin:0 0 14px;color:var(--muted);font-size:.94rem}
+
+/* Bipar */
+#scan{width:100%;min-height:60px;font-size:1.12rem;border-radius:14px;background:var(--accent)}
+#stop{width:100%;margin-top:10px}
+video{width:100%;max-height:320px;background:#000;border-radius:14px;margin-top:14px;object-fit:cover}
+#result:not(:empty){display:grid;align-content:center;justify-items:center;gap:6px;width:min(100%,260px);aspect-ratio:1;padding:16px;margin:16px auto 4px;border:4px solid #087335;border-radius:16px;background:#41ed76;color:#062a15;text-align:center;overflow-wrap:anywhere}
+#result.bad:not(:empty){background:#cb152d;border-color:#8c0a20;color:#fff}
+#result.extra:not(:empty){background:#ffdb52;border-color:#b47900;color:#352500}
+#result b{font-size:3rem;line-height:1}
+#result strong{font-size:clamp(1.4rem,6vw,1.85rem);font-weight:850;line-height:1.05}
+#result span{font-size:1rem;line-height:1.25;max-height:4.8em;overflow:auto}
+#undo{width:100%;margin-top:12px}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:var(--muted);font-size:.9rem}
+.divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--line)}
+form.code-form{display:flex;gap:8px}
+form.code-form input{flex:1;min-width:0;min-height:52px;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--surface-2);font-variant-numeric:tabular-nums}
+form.code-form button{flex:none;min-height:52px}
+#notice{margin:12px 2px 0;font-weight:600;color:var(--accent)}
+#notice:empty{margin:0}
+
+/* Lista */
+#manage{display:flex;gap:8px;flex-wrap:wrap}
+#manage button{flex:1 1 30%}
+.toolbar{display:grid;gap:10px;margin-top:16px}
+#search{width:100%;min-height:52px;border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--surface-2)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.94rem}
+.tools select{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface-2)}
+#copy{flex:1}
+#message{margin:12px 2px 0;font-weight:600;color:var(--accent)}
+#message:empty{margin:0}
+#empty{color:var(--muted);text-align:center;padding:22px 0 6px}
+#report{width:100%;height:9rem;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2)}
+#list{margin-top:8px}
+#list article{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 12px;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;margin-top:10px;background:var(--surface)}
+#list article.st-ok{border-left-color:var(--ok)}
+#list article.st-missing{border-left-color:var(--warn)}
+#list article.st-extra{border-left-color:var(--bad)}
+#list article.search-hide{display:none}
+#list article>div{min-width:0}
+#list strong{display:block;line-height:1.25}
+#list small{display:block;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;margin-top:7px;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.badge.missing{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.badge.extra{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+#list label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.82rem;color:var(--muted);flex:none}
+#list article input{width:76px;min-height:52px;text-align:center;font-size:1.15rem;font-weight:700;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-variant-numeric:tabular-nums}
+
+/* Revisão da foto */
+#review{margin-top:16px;border:1px dashed var(--line);border-radius:14px;padding:16px;background:var(--surface-2)}
+#review h2{margin:0 0 10px;font-size:1.1rem}
+#photo{width:100%;max-height:45vh;object-fit:contain;border-radius:10px;background:#000}
+#reading{font-weight:600}
+#draft fieldset{margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:grid;gap:10px}
+#draft label{display:grid;gap:5px;font-size:.9rem;color:var(--muted)}
+#draft input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--surface-2)}
+.row-photo{display:block;width:100%;height:auto;border-radius:8px}
+.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.review-actions button{flex:1 1 30%}
+
+footer{padding:26px 8px 6px;text-align:center;color:var(--muted);font-size:.95rem}
+footer p{margin:4px}
+footer button{margin-top:10px}
+dialog{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(92vw,460px);max-height:78vh;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(6,24,18,.62)}
+dialog h2{margin-top:0}
+dialog form{display:flex;justify-content:flex-end;margin-top:16px}
+
+@media (min-width:960px){
+  main{padding:24px 20px 48px}
+  .layout{grid-template-columns:400px 1fr;align-items:start}
+  .scan-card{position:sticky;top:20px}
+  #draft fieldset{grid-template-columns:1fr 1.4fr .7fr auto;align-items:end}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <img src="./logo-sao-joao.png" alt="Farmácias São João">
+      <div class="titles">
+        <h1>Conferência</h1>
+        <p class="sub">Acessórios · Filial 1123</p>
+      </div>
+      <button id="themeToggle" type="button" aria-label="Alternar tema claro e escuro">☾</button>
+    </div>
+    <div class="progress-wrap">
+      <p id="total"></p>
+      <progress id="progress" max="44"></progress>
+      <div class="stats" aria-label="Resumo da conferência">
+        <div class="stat"><b id="statDone">0</b><span>Conferidos</span></div>
+        <div class="stat"><b id="statOk">0</b><span>Completos</span></div>
+        <div class="stat"><b id="statLeft">0</b><span>A conferir</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="card scan-card" aria-labelledby="scanTitle">
+      <h2 id="scanTitle">Bipar produto</h2>
+      <p class="hint">Aponte a câmera para o código de barras. Cada bip soma 1 unidade.</p>
+      <button id="scan">Ler código pela câmera</button>
+      <button id="stop" class="secondary" hidden>Fechar câmera</button>
+      <video id="video" muted playsinline hidden></video>
+      <div id="result" role="status" aria-live="polite"></div>
+      <button id="undo" class="secondary" hidden>Desfazer último bip</button>
+      <div class="divider">ou digite o código</div>
+      <form id="form" class="code-form">
+        <input id="code" aria-label="Código de barras" placeholder="Digite ou bipe o código" inputmode="numeric" autocomplete="off">
+        <button>Somar 1</button>
+      </form>
+      <p id="notice" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="listTitle">
+      <h2 id="listTitle">Minha lista</h2>
+      <p class="hint">Carregue a lista por foto ou confira item a item abaixo.</p>
+      <div id="manage">
+        <button id="upload" class="secondary">Escolher foto</button>
+        <button id="take" class="secondary">Tirar foto</button>
+        <button id="erase" class="danger">Apagar lista</button>
+      </div>
+      <input id="file" type="file" accept="image/*" hidden>
+      <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
+
+      <section id="review" hidden>
+        <h2>Revisar foto</h2>
+        <img id="photo" alt="Foto da lista para conferência">
+        <div class="review-actions"><button id="rotate" class="secondary">Girar 90° e reler</button></div>
+        <p id="reading" role="status"></p>
+        <p>Confira os códigos e preencha as quantidades anotadas à caneta. Acrescente os produtos que faltarem.</p>
+        <div id="draft"></div>
+        <div class="review-actions">
+          <button id="more" class="secondary">Adicionar produto</button>
+          <button id="apply">Usar esta lista</button>
+          <button id="cancel" class="secondary">Cancelar</button>
+        </div>
+      </section>
+
+      <p id="message" role="status"></p>
+
+      <div class="toolbar">
+        <input id="search" type="search" aria-label="Buscar produto ou código" placeholder="Buscar produto ou código…" autocomplete="off">
+        <div class="tools">
+          <label>Mostrar
+            <select id="filter">
+              <option value="all">Todos</option>
+              <option value="missing">Faltam</option>
+              <option value="extra">Sobraram</option>
+            </select>
+          </label>
+          <button id="copy">Copiar divergências</button>
+        </div>
+      </div>
+      <p id="empty" hidden>Nenhum produto neste filtro.</p>
+      <textarea id="report" readonly hidden aria-label="Resumo para copiar"></textarea>
+      <div id="list"></div>
+    </section>
+  </div>
+
+  <footer>
+    <p>Desenvolvido Por: Nick Oliver - 2026</p>
+    <p>Para: Farmácias São João - Filial 1123</p>
+    <button id="version" class="secondary" type="button" aria-haspopup="dialog">Versão: 1.0.0</button>
+  </footer>
+
+  <dialog id="history" aria-labelledby="historyTitle">
+    <h2 id="historyTitle">O que mudou</h2>
+    <!-- release-notes -->
+    <h3>Versão 1.0.0</h3>
+    <p>Créditos no rodapé e histórico de versões. Esta versão inclui leitura contínua de códigos, contagem por produto e importação de listas por foto.</p>
+    <form method="dialog"><button>Fechar</button></form>
+  </dialog>
+</main>
+<script>
+document.getElementById('version').onclick=()=>document.getElementById('history').showModal();
+(function(){
+  var btn=document.getElementById('themeToggle');
+  function current(){
+    var t=document.documentElement.dataset.theme;
+    if(t)return t;
+    return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  }
+  function paint(){btn.textContent=current()==='dark'?'☀':'☾'}
+  btn.onclick=function(){
+    var next=current()==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem('conferencia-tema-v1',next)}catch(e){}
+    paint();
+  };
+  paint();
+})();
+</script>
+<script src="./products.js"></script>
+<script src="./app.js"></script>
+<script src="./foto.js"></script>
+<script>
+/* Camada visual: selos de status, resumo e busca.
+   Só lê o que já está na tela — não altera contagens nem o armazenamento. */
+(function(){
+  var list=document.getElementById('list');
+  var search=document.getElementById('search');
+  function setText(el,t){if(el.textContent!==t)el.textContent=t}
+  function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+  function decorate(){
+    var done=0,ok=0,total=0;
+    list.querySelectorAll('article').forEach(function(row){
+      total++;
+      var input=row.querySelector('input');
+      var small=row.querySelector('small');
+      var match=/Tem (\d+)/.exec(small?small.textContent:'');
+      var expected=match?Number(match[1]):0;
+      var badge=row.querySelector('.badge');
+      if(!badge){
+        badge=document.createElement('span');
+        badge.className='badge';
+        row.querySelector('div').appendChild(badge);
+      }
+      row.classList.remove('st-ok','st-missing','st-extra');
+      badge.className='badge';
+      if(input.value===''){
+        setText(badge,'Sem contagem');
+      }else{
+        done++;
+        var found=Number(input.value),diff=found-expected;
+        if(diff===0){ok++;row.classList.add('st-ok');badge.classList.add('ok');setText(badge,'Completo ✓')}
+        else if(diff<0){row.classList.add('st-missing');badge.classList.add('missing');setText(badge,'Faltam '+(-diff))}
+        else{row.classList.add('st-extra');badge.classList.add('extra');setText(badge,'Sobram '+diff)}
+      }
+      var q=norm(search.value.trim());
+      row.classList.toggle('search-hide',!!q&&norm(row.textContent).indexOf(q)===-1);
+    });
+    document.getElementById('statDone').textContent=done;
+    document.getElementById('statOk').textContent=ok;
+    document.getElementById('statLeft').textContent=total-done;
+  }
+  var queued=false;
+  function schedule(){
+    if(queued)return;queued=true;
+    requestAnimationFrame(function(){queued=false;decorate()});
+  }
+  new MutationObserver(schedule).observe(list,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  list.addEventListener('input',schedule);
+  list.addEventListener('change',schedule);
+  search.addEventListener('input',schedule);
+  document.getElementById('form').addEventListener('submit',function(){setTimeout(schedule,0)});
+  document.getElementById('undo').addEventListener('click',function(){setTimeout(schedule,0)});
+  decorate();
+})();
+</script>
+</body>
+</html>
