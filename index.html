@@ -66,7 +66,14 @@ body.offline .offline-pill{display:inline-flex}
 .kpi{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px;text-align:center}
 .kpi b{display:block;font-size:1.7rem;line-height:1.05;font-variant-numeric:tabular-nums}
 .kpi span{display:block;margin-top:3px;font-size:.8rem;color:#cfe6da}
-.kpi.attn b{color:var(--lime)}
+.kpi{transition:background .25s ease,border-color .25s ease}
+.kpi b{transition:color .25s ease}
+.kpi.is-blue{background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.45)}
+.kpi.is-blue b{color:#7cc0ff}
+.kpi.is-green{background:rgba(95,208,140,.14);border-color:rgba(95,208,140,.45)}
+.kpi.is-green b{color:#7fe3a8}
+.kpi.is-red{background:rgba(255,123,114,.14);border-color:rgba(255,123,114,.5)}
+.kpi.is-red b{color:#ff9a92}
 
 /* ===== Views ===== */
 .view{display:none;margin-top:16px;animation:rise .25s ease}
@@ -229,9 +236,9 @@ dialog form{display:flex;justify-content:flex-end;margin-top:16px}
     </div>
     <progress id="progress" max="44" aria-label="Progresso da conferência"></progress>
     <div class="kpis">
-      <div class="kpi"><b id="statDone">0</b><span>Conferidos</span></div>
-      <div class="kpi"><b id="statOk">0</b><span>Completos</span></div>
-      <div class="kpi attn"><b id="statLeft">0</b><span>Restam</span></div>
+      <div class="kpi is-blue" id="kpiDone"><b id="statDone">0</b><span>Conferidos</span></div>
+      <div class="kpi is-green" id="kpiOk"><b id="statOk">0</b><span>Completos</span></div>
+      <div class="kpi is-red" id="kpiLeft"><b id="statLeft">0</b><span>Restam</span></div>
     </div>
   </section>
 
@@ -432,6 +439,10 @@ document.getElementById('version').onclick=()=>document.getElementById('history'
     setText(document.getElementById('statDone'),String(done));
     setText(document.getElementById('statOk'),String(ok));
     setText(document.getElementById('statLeft'),String(total-done));
+    var complete=total>0&&done===total;
+    document.getElementById('kpiDone').className='kpi '+(complete?'is-green':'is-blue');
+    document.getElementById('kpiOk').className='kpi is-green';
+    document.getElementById('kpiLeft').className='kpi '+(total-done===0?'is-green':'is-red');
     setText(document.getElementById('pct'),String(total?Math.round(done/total*100):0));
     setText(document.getElementById('listCount'),total?total+' produtos':'');
   }
