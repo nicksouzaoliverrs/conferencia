@@ -24,11 +24,11 @@
 --deep:#0d0f42;--deep2:#1d2070;--brand:#3d41c4;--brand2:#0090d4;--sky:#00aff1;--lime:#94cf1a;--lime-ink:#243d05;--brand-red:#e40d15;
 --ok:#a8dd5a;--okbg:#243d05;--warn:#f2c14e;--warnbg:#362a0d;--bad:#ff8a8f;--badbg:#451016;--focus:#4fc3f7;
 --shadow:0 18px 40px -24px rgba(0,0,0,.8)}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:48px;border:1px solid transparent;border-radius:14px;padding:11px 16px;background:var(--brand);color:#fff;font-weight:700;transition:transform .15s ease,filter .15s ease,background .15s ease}
-button:hover{filter:brightness(1.07)}button:active{transform:scale(.98)}
+@media(hover:hover) and (pointer:fine){button:hover{filter:brightness(1.07)}}button:active{transform:scale(.97)}
 button:disabled{opacity:.5;cursor:not-allowed}
 button.secondary{background:var(--surface);color:var(--ink);border-color:var(--line)}
 button.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
